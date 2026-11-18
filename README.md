@@ -20,9 +20,27 @@ reads and writes. Each instance publishes its own API reference at `/api/swagger
 
 ## Install
 
-Clone this repo somewhere permanent first. Symlinking from the clone means a
-`git pull` updates every agent at once. If you installed the skill under its previous
-name, point the symlink at the new skill directory or reinstall your copy.
+From the project where you want to use the skill, give your agent this instruction.
+
+> Install the forgejo skill for this project. Clone `git@git.icoop.dev:vertekta/forgejo-skill` and copy the entire `skills/forgejo` folder into your project's skill directory.
+
+The agent needs Git read access to clone the repository. If you already have a local
+checkout, point the agent at its `skills/forgejo` folder. Choose the project
+destination to share the skill with that repository, or the personal destination
+to use it across your projects.
+
+| Agent | Project destination | Personal destination |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/forgejo/` | `~/.claude/skills/forgejo/` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/forgejo/` | `~/.agents/skills/forgejo/` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `.github/skills/forgejo/` | `~/.copilot/skills/forgejo/` |
+
+Copilot can also use an existing Claude Code or Codex project installation.
+
+For the manual commands below, keep a checkout at `~/src/forgejo-skill`. A
+`git pull` there updates every installation symlinked to it. If you installed the
+skill under its previous name, point the symlink at the new skill directory or
+reinstall your copy.
 
 ```bash
 git clone https://git.icoop.dev/vertekta/forgejo-skill.git ~/src/forgejo-skill
