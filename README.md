@@ -22,7 +22,7 @@ reads and writes. Each instance publishes its own API reference at `/api/swagger
 
 From the project where you want to use the skill, give your agent this instruction.
 
-> Install the forgejo skill for this project. Clone `git@git.icoop.dev:vertekta/forgejo-skill` and copy the entire `skills/forgejo` folder into your project's skill directory.
+> Install the forgejo skill for this project. Clone `https://github.com/icooper/forgejo-skill` and copy the entire `skills/forgejo` folder into your project's skill directory.
 
 The agent needs Git read access to clone the repository. If you already have a local
 checkout, point the agent at its `skills/forgejo` folder. Choose the project
