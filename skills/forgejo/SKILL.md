@@ -11,7 +11,31 @@ Use the instance's `/api/v1` endpoints for forge operations. Use Git for local w
 
 Use the repository URL the user supplied. In a checkout, use the relevant Git remote to identify the owner and repository. For example, both `https://git.example.org/team/app.git` and `git@git.example.org:team/app.git` refer to `team/app`. Use the HTTPS web address for the instance, including any deployment subpath. An SSH alias or port can differ from the web address.
 
-Use `FORGEJO_TOKEN` only on the instance it belongs to. The token identifies the account. Use `FORGEJO_USERNAME` when checking the expected identity or filtering by user. The repository owner can be another user or an organization. Public reads can run anonymously with the token unset. Use the exported variables when available. If the user supplies a trusted `.env`, load its credentials into the request shell. Keep shell tracing off when loading or sending credentials.
+Use `FORGEJO_TOKEN` only on the instance it belongs to. The token identifies the account. The repository owner can be another user or an organization.
+
+## Check credentials before making requests
+
+Keep shell tracing off. Use the exported credentials, or load them into the request shell from a trusted `.env` supplied by the user. Run this check in the same Bash session, including for public reads.
+
+```bash
+: "${FORGEJO_TOKEN:?Create a token under Settings → Applications on the target Forgejo instance and export FORGEJO_TOKEN in the agent environment.}"
+```
+
+Only when the task needs the configured login (for example, to verify the expected account), also run this check.
+
+```bash
+: "${FORGEJO_USERNAME:?Set the expected login with export FORGEJO_USERNAME='your-login' in the agent environment.}"
+```
+
+If a required variable is unset or empty, stop and give the user its setup instructions. For the token, show the user how to enter it privately in the Bash shell that launches the agent.
+
+```bash
+read -rs -p 'Forgejo token: ' FORGEJO_TOKEN
+printf '\n'
+export FORGEJO_TOKEN
+```
+
+Keep the token out of chat and command output. Wait for the credentials before continuing. Do not fall back to anonymous requests, `fj`, `tea`, or other Forgejo or Gitea tools.
 
 Set the target once per Bash session. The examples use curl 7.82+ and jq.
 
@@ -25,8 +49,9 @@ set -o pipefail
 api() {
   local route=$1
   shift
+  : "${FORGEJO_TOKEN:?Export FORGEJO_TOKEN in the agent environment before making a request.}"
   curl --disable --silent --show-error --fail-with-body --globoff \
-    --header @<(printf '%s\n' "${FORGEJO_TOKEN:+Authorization: token $FORGEJO_TOKEN}") \
+    --header @<(printf 'Authorization: token %s\n' "$FORGEJO_TOKEN") \
     "$@" "$API$route"
 }
 ```
