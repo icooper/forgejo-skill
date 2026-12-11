@@ -5,11 +5,23 @@ repositories on Forgejo or Codeberg over HTTPS. Its installed name is `forgejo`.
 
 ## Setup
 
-The examples use Bash, curl 7.82 or later, and jq. Set `FORGEJO_TOKEN` in the agent's
-environment for private reads and writes. Set `FORGEJO_USERNAME` to the expected login.
-The skill sends the token in the HTTP authorization header and can read public data
-anonymously. Tokens can be created in the target instance's **Settings → Applications**
-with the scopes needed for the task. [Forgejo API usage](https://forgejo.org/docs/latest/user/api/usage/)
+The examples use Bash, curl 7.82 or later, and jq. The skill requires
+`FORGEJO_TOKEN` for every API request, including public reads. On the target
+instance, open **Settings → Applications → Generate New Token** and select the
+scopes the task needs. [Forgejo API usage](https://forgejo.org/docs/latest/user/api/usage/)
+
+For one session, enter the token at the hidden prompt in the Bash shell that will launch the agent.
+
+```bash
+read -rs -p 'Forgejo token: ' FORGEJO_TOKEN
+printf '\n'
+export FORGEJO_TOKEN
+```
+
+The token identifies the account. Set `export FORGEJO_USERNAME='your-login'`
+only for tasks that need the configured login, such as verifying the expected
+account. When a required variable is missing, the skill stops and explains how
+to set it.
 
 Give the agent a repository URL or run it in a checkout with a Forgejo remote. For example,
 ask “List the open issues in this repository” or “Check CI on pull request 34.”
@@ -17,6 +29,43 @@ ask “List the open issues in this repository” or “Check CI on pull request
 The [skill](skills/forgejo/SKILL.md) covers authentication, target selection, and
 pagination. The [endpoint recipes](skills/forgejo/references/api.md) cover common
 reads and writes. Each instance publishes its own API reference at `/api/swagger`.
+
+### User-level credentials for local agents
+
+If your repositories share a Forgejo instance, you can configure its token once
+for your local agent. The settings below make the token available to commands
+across projects. Use it only with the instance that issued it. If you work with
+several instances, you can give the skill a trusted, Git-ignored `.env` for each
+repository.
+
+Replace the token placeholder locally. These files store the value in plain text,
+so keep them out of version control and restrict access to your user account
+(on macOS or Linux, use `chmod 600` on the settings file).
+
+**Codex CLI and IDE extension.** In `~/.codex/config.toml`, add the token to
+`shell_environment_policy.set`. If the table already exists, add the entry to
+it. [Codex configuration](https://developers.openai.com/codex/config-basic/) · [Shell environment policy](https://developers.openai.com/codex/config-advanced/#shell-environment-policy)
+
+```toml
+[shell_environment_policy.set]
+FORGEJO_TOKEN = "your-forgejo-token"
+```
+
+**Claude Code.** In `~/.claude/settings.json`, merge the token into the
+top-level `env` object. [Claude Code user settings](https://code.claude.com/docs/en/settings) · [Environment variables](https://code.claude.com/docs/en/env-vars)
+
+```json
+{
+  "env": {
+    "FORGEJO_TOKEN": "your-forgejo-token"
+  }
+}
+```
+
+For tasks that need an expected login, add `FORGEJO_USERNAME` alongside the token
+in the same table or object. Start a new agent session and ask it to run
+`test -n "${FORGEJO_TOKEN:-}"` in its shell. An exit status of zero confirms the
+token is available without printing it.
 
 ## Install
 
